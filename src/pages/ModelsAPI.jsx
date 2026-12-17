@@ -7,12 +7,18 @@ import {
   KeyRound,
   RefreshCw,
   ShieldAlert,
-} from 'lucide-react';
-import { useState } from 'react';
-import StatusBadge from '@/components/common/StatusBadge';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+} from "lucide-react";
+import { useState } from "react";
+import StatusBadge from "@/components/common/StatusBadge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -20,27 +26,27 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Slider } from '@/components/ui/slider';
-import { Switch } from '@/components/ui/switch';
+} from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import {
   AVAILABLE_MODELS,
   INITIAL_CONFIG_HISTORY,
   INITIAL_MODEL_CONFIG,
   RECENT_API_ERRORS,
-} from '@/data/modelsData';
-import { cn } from '@/lib/utils';
-import { useDashboardStore } from '@/store/useDashboardStore';
-import { formatDateTime } from '@/utils/formatters';
+} from "@/data/modelsData";
+import { cn } from "@/lib/utils";
+import { useDashboardStore } from "@/store/useDashboardStore";
+import { formatDateTime } from "@/utils/formatters";
 
 export default function ModelsAPI() {
   const [config, setConfig] = useState(INITIAL_MODEL_CONFIG);
@@ -48,7 +54,7 @@ export default function ModelsAPI() {
   const [testing, setTesting] = useState(false);
   const [showKey, setShowKey] = useState(false);
   const [keyModalOpen, setKeyModalOpen] = useState(false);
-  const [newKeyInput, setNewKeyInput] = useState('');
+  const [newKeyInput, setNewKeyInput] = useState("");
   const addToast = useDashboardStore((s) => s.addToast);
 
   const handleTestConnection = () => {
@@ -56,11 +62,15 @@ export default function ModelsAPI() {
     setTimeout(() => {
       setTesting(false);
       const now = new Date().toISOString();
-      setConfig((c) => ({ ...c, connectionStatus: 'Connected', lastConnectionTest: now }));
+      setConfig((c) => ({
+        ...c,
+        connectionStatus: "Connected",
+        lastConnectionTest: now,
+      }));
       addToast({
-        title: 'Simulated connection successful',
+        title: "Simulated connection successful",
         description: `Verified ${config.selectedModel} endpoint in 194ms`,
-        type: 'success',
+        type: "success",
       });
     }, 650);
   };
@@ -71,25 +81,28 @@ export default function ModelsAPI() {
       {
         id: `cfg-${Date.now()}`,
         change: `Saved model config (${config.selectedModel}, max ${config.maxOutputTokens} tokens)`,
-        actor: 'Alex Morgan',
+        actor: "Alex Morgan",
         timestamp: new Date().toISOString(),
       },
       ...prev,
     ]);
     addToast({
-      title: 'Model configuration saved',
+      title: "Model configuration saved",
       description: `Primary model: ${config.selectedModel}`,
-      type: 'success',
+      type: "success",
     });
   };
 
   const handleSaveApiKey = (e) => {
     e.preventDefault();
-    if (!newKeyInput.trim().startsWith('sk-') || newKeyInput.trim().length < 12) {
+    if (
+      !newKeyInput.trim().startsWith("sk-") ||
+      newKeyInput.trim().length < 12
+    ) {
       addToast({
-        title: 'Invalid dummy key format',
-        description: 'Key should start with sk- and be at least 12 characters.',
-        type: 'error',
+        title: "Invalid dummy key format",
+        description: "Key should start with sk- and be at least 12 characters.",
+        type: "error",
       });
       return;
     }
@@ -99,15 +112,19 @@ export default function ModelsAPI() {
     setHistory((prev) => [
       {
         id: `cfg-${Date.now()}`,
-        change: 'Updated simulated OpenAI API key',
-        actor: 'Alex Morgan',
+        change: "Updated simulated OpenAI API key",
+        actor: "Alex Morgan",
         timestamp: new Date().toISOString(),
       },
       ...prev,
     ]);
-    setNewKeyInput('');
+    setNewKeyInput("");
     setKeyModalOpen(false);
-    addToast({ title: 'API key updated', description: 'Stored locally for prototype', type: 'success' });
+    addToast({
+      title: "API key updated",
+      description: "Stored locally for prototype",
+      type: "success",
+    });
   };
 
   return (
@@ -118,12 +135,19 @@ export default function ModelsAPI() {
             Models & API
           </h1>
           <p className="mt-1 text-[13px] text-muted-foreground">
-            Configure simulated OpenAI model parameters, fallback behavior, and API credentials.
+            Configure simulated OpenAI model parameters, fallback behavior, and
+            API credentials.
           </p>
         </div>
-        <Button variant="outline" onClick={handleTestConnection} disabled={testing}>
-          <RefreshCw className={cn('h-4 w-4 text-primary', testing && 'animate-spin')} />
-          {testing ? 'Testing Connection...' : 'Test Connection'}
+        <Button
+          variant="outline"
+          onClick={handleTestConnection}
+          disabled={testing}
+        >
+          <RefreshCw
+            className={cn("h-4 w-4 text-primary", testing && "animate-spin")}
+          />
+          {testing ? "Testing Connection..." : "Test Connection"}
         </Button>
       </div>
 
@@ -136,7 +160,9 @@ export default function ModelsAPI() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-[15px] font-semibold">OpenAI API Integration</h2>
+                <h2 className="text-[15px] font-semibold">
+                  OpenAI API Integration
+                </h2>
                 <StatusBadge status={config.connectionStatus} />
               </div>
               <p className="text-[12px] text-muted-foreground">
@@ -167,7 +193,9 @@ export default function ModelsAPI() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Model Configuration</CardTitle>
-            <CardDescription>Select primary model and runtime parameters for Nexbot responses.</CardDescription>
+            <CardDescription>
+              Select primary model and runtime parameters for Nexbot responses.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSaveConfig} className="space-y-5">
@@ -178,19 +206,27 @@ export default function ModelsAPI() {
                     <button
                       key={m.id}
                       type="button"
-                      onClick={() => setConfig((c) => ({ ...c, selectedModel: m.id }))}
+                      onClick={() =>
+                        setConfig((c) => ({ ...c, selectedModel: m.id }))
+                      }
                       className={cn(
-                        'rounded-xl border p-3.5 text-left transition-colors cursor-pointer',
+                        "rounded-xl border p-3.5 text-left transition-colors cursor-pointer",
                         selected
-                          ? 'border-primary bg-[#EEF2FF]/50'
-                          : 'border-border bg-card hover:border-[#CBD5E1]'
+                          ? "border-primary bg-[#EEF2FF]/50"
+                          : "border-border bg-card hover:border-[#CBD5E1]",
                       )}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-[14px] font-semibold">{m.name}</span>
-                        {selected && <CheckCircle2 className="h-4 w-4 text-primary" />}
+                        <span className="text-[14px] font-semibold">
+                          {m.name}
+                        </span>
+                        {selected && (
+                          <CheckCircle2 className="h-4 w-4 text-primary" />
+                        )}
                       </div>
-                      <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{m.description}</p>
+                      <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                        {m.description}
+                      </p>
                       <Badge variant="secondary" className="mt-2">
                         Context: {m.maxContext}
                       </Badge>
@@ -204,7 +240,9 @@ export default function ModelsAPI() {
                   <Label>Fallback Model</Label>
                   <Select
                     value={config.fallbackModel}
-                    onValueChange={(v) => setConfig((c) => ({ ...c, fallbackModel: v }))}
+                    onValueChange={(v) =>
+                      setConfig((c) => ({ ...c, fallbackModel: v }))
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue />
@@ -227,7 +265,12 @@ export default function ModelsAPI() {
                     max={16384}
                     step={128}
                     value={config.maxOutputTokens}
-                    onChange={(e) => setConfig((c) => ({ ...c, maxOutputTokens: Number(e.target.value) }))}
+                    onChange={(e) =>
+                      setConfig((c) => ({
+                        ...c,
+                        maxOutputTokens: Number(e.target.value),
+                      }))
+                    }
                   />
                 </div>
 
@@ -238,7 +281,9 @@ export default function ModelsAPI() {
                     max={1}
                     step={0.1}
                     value={[config.temperature]}
-                    onValueChange={([val]) => setConfig((c) => ({ ...c, temperature: val }))}
+                    onValueChange={([val]) =>
+                      setConfig((c) => ({ ...c, temperature: val }))
+                    }
                   />
                 </div>
 
@@ -250,7 +295,12 @@ export default function ModelsAPI() {
                     max={60000}
                     step={1000}
                     value={config.requestTimeoutMs}
-                    onChange={(e) => setConfig((c) => ({ ...c, requestTimeoutMs: Number(e.target.value) }))}
+                    onChange={(e) =>
+                      setConfig((c) => ({
+                        ...c,
+                        requestTimeoutMs: Number(e.target.value),
+                      }))
+                    }
                   />
                 </div>
               </div>
@@ -264,7 +314,9 @@ export default function ModelsAPI() {
                 </div>
                 <Switch
                   checked={config.streamingEnabled}
-                  onCheckedChange={(checked) => setConfig((c) => ({ ...c, streamingEnabled: checked }))}
+                  onCheckedChange={(checked) =>
+                    setConfig((c) => ({ ...c, streamingEnabled: checked }))
+                  }
                 />
               </div>
 
@@ -283,24 +335,37 @@ export default function ModelsAPI() {
                 <KeyRound className="h-4 w-4 text-primary" />
                 <CardTitle>API Key</CardTitle>
               </div>
-              <Button variant="link" size="sm" onClick={() => setKeyModalOpen(true)} className="px-0">
+              <Button
+                variant="link"
+                size="sm"
+                onClick={() => setKeyModalOpen(true)}
+                className="px-0"
+              >
                 Change Key
               </Button>
             </CardHeader>
             <CardContent>
-              <p className="text-[12px] text-muted-foreground">Dummy key stored locally for UI preview.</p>
+              <p className="text-[12px] text-muted-foreground">
+                Dummy key stored locally for UI preview.
+              </p>
               <div className="mt-3 flex items-center justify-between rounded-lg border border-border bg-muted px-3 py-2">
                 <span className="font-mono text-[12px] truncate">
-                  {showKey ? 'sk-proj-nx94KmDemoPrototypeKey8a2F' : config.maskedApiKey}
+                  {showKey
+                    ? "sk-proj-nx94KmDemoPrototypeKey8a2F"
+                    : config.maskedApiKey}
                 </span>
                 <Button
                   variant="ghost"
                   size="icon"
                   className="h-7 w-7 shrink-0"
                   onClick={() => setShowKey((s) => !s)}
-                  aria-label={showKey ? 'Hide API key' : 'Show API key'}
+                  aria-label={showKey ? "Hide API key" : "Show API key"}
                 >
-                  {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showKey ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
                 </Button>
               </div>
             </CardContent>
@@ -334,12 +399,17 @@ export default function ModelsAPI() {
             </CardHeader>
             <CardContent className="space-y-2.5">
               {RECENT_API_ERRORS.map((err) => (
-                <div key={err.id} className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3">
+                <div
+                  key={err.id}
+                  className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3"
+                >
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="font-mono font-semibold text-destructive">
                       {err.status} · {err.code}
                     </span>
-                    <span className="text-muted-foreground">{formatDateTime(err.timestamp)}</span>
+                    <span className="text-muted-foreground">
+                      {formatDateTime(err.timestamp)}
+                    </span>
                   </div>
                   <p className="mt-1 text-[12px]">{err.message}</p>
                 </div>
@@ -354,9 +424,15 @@ export default function ModelsAPI() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Update Simulated API Key</DialogTitle>
-            <DialogDescription>Enter a dummy OpenAI key format (e.g. sk-proj-demo123456)</DialogDescription>
+            <DialogDescription>
+              Enter a dummy OpenAI key format (e.g. sk-proj-demo123456)
+            </DialogDescription>
           </DialogHeader>
-          <form id="api-key-form" onSubmit={handleSaveApiKey} className="space-y-2">
+          <form
+            id="api-key-form"
+            onSubmit={handleSaveApiKey}
+            className="space-y-2"
+          >
             <Label>Dummy API Key</Label>
             <Input
               value={newKeyInput}
@@ -365,7 +441,8 @@ export default function ModelsAPI() {
               className="font-mono"
             />
             <p className="text-[11px] text-muted-foreground">
-              Never enter a real production OpenAI API key in this frontend-only prototype.
+              Never enter a real production OpenAI API key in this frontend-only
+              prototype.
             </p>
           </form>
           <DialogFooter>

@@ -1,9 +1,24 @@
-import { Bell, Lock, Pencil, Plus, RotateCcw, Save, Shield, UserPlus } from 'lucide-react';
-import { useState } from 'react';
-import ConfirmDialog from '@/components/common/ConfirmDialog';
-import StatusBadge from '@/components/common/StatusBadge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Bell,
+  Lock,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Save,
+  Shield,
+  UserPlus,
+} from "lucide-react";
+import { useState } from "react";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
+import StatusBadge from "@/components/common/StatusBadge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -11,20 +26,27 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { DEFAULT_SECURITY_CONFIG, INITIAL_ADMINS } from '@/data/securityData';
-import { useDashboardStore } from '@/store/useDashboardStore';
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { DEFAULT_SECURITY_CONFIG, INITIAL_ADMINS } from "@/data/securityData";
+import { useDashboardStore } from "@/store/useDashboardStore";
 
 export default function SecurityLimits() {
   const [config, setConfig] = useState(DEFAULT_SECURITY_CONFIG);
@@ -32,7 +54,12 @@ export default function SecurityLimits() {
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
   const [addAdminOpen, setAddAdminOpen] = useState(false);
   const [editingAdmin, setEditingAdmin] = useState(null);
-  const [newAdmin, setNewAdmin] = useState({ name: '', email: '', role: 'Analyst', status: 'Active' });
+  const [newAdmin, setNewAdmin] = useState({
+    name: "",
+    email: "",
+    role: "Analyst",
+    status: "Active",
+  });
   const addToast = useDashboardStore((s) => s.addToast);
 
   const updateField = (section, key, value) => {
@@ -47,41 +74,57 @@ export default function SecurityLimits() {
 
   const handleSaveAll = () => {
     addToast({
-      title: 'Security & limits saved',
-      description: 'Updated local rate limits, token caps, and protection rules.',
-      type: 'success',
+      title: "Security & limits saved",
+      description:
+        "Updated local rate limits, token caps, and protection rules.",
+      type: "success",
     });
   };
 
   const handleResetDefaults = () => {
     setConfig(DEFAULT_SECURITY_CONFIG);
     addToast({
-      title: 'Security settings reset',
-      description: 'Restored default limits and protection policies.',
-      type: 'info',
+      title: "Security settings reset",
+      description: "Restored default limits and protection policies.",
+      type: "info",
     });
   };
 
   const handleAddAdmin = (e) => {
     e.preventDefault();
-    if (!newAdmin.name.trim() || !newAdmin.email.includes('@')) {
-      addToast({ title: 'Invalid admin details', description: 'Enter a valid name and email.', type: 'error' });
+    if (!newAdmin.name.trim() || !newAdmin.email.includes("@")) {
+      addToast({
+        title: "Invalid admin details",
+        description: "Enter a valid name and email.",
+        type: "error",
+      });
       return;
     }
     setAdmins((prev) => [
       ...prev,
-      { id: `adm-${Date.now()}`, ...newAdmin, name: newAdmin.name.trim(), email: newAdmin.email.trim() },
+      {
+        id: `adm-${Date.now()}`,
+        ...newAdmin,
+        name: newAdmin.name.trim(),
+        email: newAdmin.email.trim(),
+      },
     ]);
-    setNewAdmin({ name: '', email: '', role: 'Analyst', status: 'Active' });
+    setNewAdmin({ name: "", email: "", role: "Analyst", status: "Active" });
     setAddAdminOpen(false);
-    addToast({ title: 'Admin added', description: newAdmin.email, type: 'success' });
+    addToast({
+      title: "Admin added",
+      description: newAdmin.email,
+      type: "success",
+    });
   };
 
   const handleSaveAdminRole = (e) => {
     e.preventDefault();
-    setAdmins((prev) => prev.map((a) => (a.id === editingAdmin.id ? editingAdmin : a)));
+    setAdmins((prev) =>
+      prev.map((a) => (a.id === editingAdmin.id ? editingAdmin : a)),
+    );
     setEditingAdmin(null);
-    addToast({ title: 'Admin role updated', type: 'success' });
+    addToast({ title: "Admin role updated", type: "success" });
   };
 
   return (
@@ -92,7 +135,8 @@ export default function SecurityLimits() {
             Security & Limits
           </h1>
           <p className="mt-1 text-[13px] text-muted-foreground">
-            Configure rate limiting, token caps, abuse protection, usage alerts, and admin access.
+            Configure rate limiting, token caps, abuse protection, usage alerts,
+            and admin access.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -117,7 +161,9 @@ export default function SecurityLimits() {
             <div className="flex items-center gap-2">
               <Switch
                 checked={config.rateLimiting.enabled}
-                onCheckedChange={(checked) => updateField('rateLimiting', 'enabled', checked)}
+                onCheckedChange={(checked) =>
+                  updateField("rateLimiting", "enabled", checked)
+                }
               />
               <span className="text-[12px] font-medium">Enabled</span>
             </div>
@@ -128,7 +174,13 @@ export default function SecurityLimits() {
               <Input
                 type="number"
                 value={config.rateLimiting.requestsPerMinUser}
-                onChange={(e) => updateField('rateLimiting', 'requestsPerMinUser', Number(e.target.value))}
+                onChange={(e) =>
+                  updateField(
+                    "rateLimiting",
+                    "requestsPerMinUser",
+                    Number(e.target.value),
+                  )
+                }
               />
             </div>
             <div className="space-y-1.5">
@@ -136,7 +188,13 @@ export default function SecurityLimits() {
               <Input
                 type="number"
                 value={config.rateLimiting.requestsPerMinIp}
-                onChange={(e) => updateField('rateLimiting', 'requestsPerMinIp', Number(e.target.value))}
+                onChange={(e) =>
+                  updateField(
+                    "rateLimiting",
+                    "requestsPerMinIp",
+                    Number(e.target.value),
+                  )
+                }
               />
             </div>
             <div className="space-y-1.5">
@@ -144,7 +202,13 @@ export default function SecurityLimits() {
               <Input
                 type="number"
                 value={config.rateLimiting.maxConcurrentRequests}
-                onChange={(e) => updateField('rateLimiting', 'maxConcurrentRequests', Number(e.target.value))}
+                onChange={(e) =>
+                  updateField(
+                    "rateLimiting",
+                    "maxConcurrentRequests",
+                    Number(e.target.value),
+                  )
+                }
               />
             </div>
           </CardContent>
@@ -160,7 +224,13 @@ export default function SecurityLimits() {
               <Input
                 type="number"
                 value={config.requestLimits.maxMessageLength}
-                onChange={(e) => updateField('requestLimits', 'maxMessageLength', Number(e.target.value))}
+                onChange={(e) =>
+                  updateField(
+                    "requestLimits",
+                    "maxMessageLength",
+                    Number(e.target.value),
+                  )
+                }
               />
             </div>
             <div className="space-y-1.5">
@@ -168,7 +238,13 @@ export default function SecurityLimits() {
               <Input
                 type="number"
                 value={config.requestLimits.maxRequestTimeoutMs}
-                onChange={(e) => updateField('requestLimits', 'maxRequestTimeoutMs', Number(e.target.value))}
+                onChange={(e) =>
+                  updateField(
+                    "requestLimits",
+                    "maxRequestTimeoutMs",
+                    Number(e.target.value),
+                  )
+                }
               />
             </div>
             <div className="space-y-1.5">
@@ -176,7 +252,13 @@ export default function SecurityLimits() {
               <Input
                 type="number"
                 value={config.requestLimits.maxConversationHistory}
-                onChange={(e) => updateField('requestLimits', 'maxConversationHistory', Number(e.target.value))}
+                onChange={(e) =>
+                  updateField(
+                    "requestLimits",
+                    "maxConversationHistory",
+                    Number(e.target.value),
+                  )
+                }
               />
             </div>
           </CardContent>
@@ -192,7 +274,13 @@ export default function SecurityLimits() {
               <Input
                 type="number"
                 value={config.tokenLimits.maxOutputTokens}
-                onChange={(e) => updateField('tokenLimits', 'maxOutputTokens', Number(e.target.value))}
+                onChange={(e) =>
+                  updateField(
+                    "tokenLimits",
+                    "maxOutputTokens",
+                    Number(e.target.value),
+                  )
+                }
               />
             </div>
             <div className="space-y-1.5">
@@ -200,7 +288,13 @@ export default function SecurityLimits() {
               <Input
                 type="number"
                 value={config.tokenLimits.maxContextSize}
-                onChange={(e) => updateField('tokenLimits', 'maxContextSize', Number(e.target.value))}
+                onChange={(e) =>
+                  updateField(
+                    "tokenLimits",
+                    "maxContextSize",
+                    Number(e.target.value),
+                  )
+                }
               />
             </div>
           </CardContent>
@@ -215,11 +309,31 @@ export default function SecurityLimits() {
           </CardHeader>
           <CardContent className="space-y-2.5 text-[13px]">
             {[
-              { section: 'authentication', key: 'requireAuthForOrderTools', label: 'Require authentication for order tracking tools' },
-              { section: 'authentication', key: 'allowGuestBrowsing', label: 'Allow anonymous guest product search' },
-              { section: 'abuseProtection', key: 'profanityFilter', label: 'Enable storefront profanity filter' },
-              { section: 'abuseProtection', key: 'promptInjectionGuard', label: 'Enable prompt-injection guardrails' },
-              { section: 'abuseProtection', key: 'autoBlockAbusiveIp', label: 'Auto-throttle abusive IP addresses' },
+              {
+                section: "authentication",
+                key: "requireAuthForOrderTools",
+                label: "Require authentication for order tracking tools",
+              },
+              {
+                section: "authentication",
+                key: "allowGuestBrowsing",
+                label: "Allow anonymous guest product search",
+              },
+              {
+                section: "abuseProtection",
+                key: "profanityFilter",
+                label: "Enable storefront profanity filter",
+              },
+              {
+                section: "abuseProtection",
+                key: "promptInjectionGuard",
+                label: "Enable prompt-injection guardrails",
+              },
+              {
+                section: "abuseProtection",
+                key: "autoBlockAbusiveIp",
+                label: "Auto-throttle abusive IP addresses",
+              },
             ].map((item) => (
               <div
                 key={item.key}
@@ -228,7 +342,9 @@ export default function SecurityLimits() {
                 <span>{item.label}</span>
                 <Switch
                   checked={config[item.section][item.key]}
-                  onCheckedChange={(checked) => updateField(item.section, item.key, checked)}
+                  onCheckedChange={(checked) =>
+                    updateField(item.section, item.key, checked)
+                  }
                 />
               </div>
             ))}
@@ -248,7 +364,13 @@ export default function SecurityLimits() {
               <Input
                 type="number"
                 value={config.usageAlerts.dailyUsageWarningPct}
-                onChange={(e) => updateField('usageAlerts', 'dailyUsageWarningPct', Number(e.target.value))}
+                onChange={(e) =>
+                  updateField(
+                    "usageAlerts",
+                    "dailyUsageWarningPct",
+                    Number(e.target.value),
+                  )
+                }
               />
             </div>
             <div className="space-y-1.5">
@@ -256,7 +378,13 @@ export default function SecurityLimits() {
               <Input
                 type="number"
                 value={config.usageAlerts.monthlyBudgetWarningPct}
-                onChange={(e) => updateField('usageAlerts', 'monthlyBudgetWarningPct', Number(e.target.value))}
+                onChange={(e) =>
+                  updateField(
+                    "usageAlerts",
+                    "monthlyBudgetWarningPct",
+                    Number(e.target.value),
+                  )
+                }
               />
             </div>
             <div className="space-y-1.5">
@@ -264,7 +392,13 @@ export default function SecurityLimits() {
               <Input
                 type="number"
                 value={config.usageAlerts.failedRequestThreshold}
-                onChange={(e) => updateField('usageAlerts', 'failedRequestThreshold', Number(e.target.value))}
+                onChange={(e) =>
+                  updateField(
+                    "usageAlerts",
+                    "failedRequestThreshold",
+                    Number(e.target.value),
+                  )
+                }
               />
             </div>
           </CardContent>
@@ -276,7 +410,9 @@ export default function SecurityLimits() {
         <CardHeader className="flex-row items-center justify-between space-y-0 border-b border-border py-4">
           <div>
             <CardTitle>7. Admin Access</CardTitle>
-            <CardDescription className="mt-1">Manage team members with console access.</CardDescription>
+            <CardDescription className="mt-1">
+              Manage team members with console access.
+            </CardDescription>
           </div>
           <Button size="sm" onClick={() => setAddAdminOpen(true)}>
             <Plus className="h-3.5 w-3.5" />
@@ -297,7 +433,9 @@ export default function SecurityLimits() {
             {admins.map((adm) => (
               <TableRow key={adm.id}>
                 <TableCell className="font-medium">{adm.name}</TableCell>
-                <TableCell className="text-muted-foreground">{adm.email}</TableCell>
+                <TableCell className="text-muted-foreground">
+                  {adm.email}
+                </TableCell>
                 <TableCell>
                   <StatusBadge status={adm.role} />
                 </TableCell>
@@ -305,7 +443,11 @@ export default function SecurityLimits() {
                   <StatusBadge status={adm.status} />
                 </TableCell>
                 <TableCell>
-                  <Button variant="outline" size="sm" onClick={() => setEditingAdmin({ ...adm })}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setEditingAdmin({ ...adm })}
+                  >
                     <Pencil className="h-3 w-3 text-muted-foreground" />
                     Edit Role
                   </Button>
@@ -321,14 +463,22 @@ export default function SecurityLimits() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Add Workspace Admin</DialogTitle>
-            <DialogDescription>Grant local prototype console access</DialogDescription>
+            <DialogDescription>
+              Grant local prototype console access
+            </DialogDescription>
           </DialogHeader>
-          <form id="add-admin-form" onSubmit={handleAddAdmin} className="space-y-4">
+          <form
+            id="add-admin-form"
+            onSubmit={handleAddAdmin}
+            className="space-y-4"
+          >
             <div className="space-y-1.5">
               <Label>Full Name</Label>
               <Input
                 value={newAdmin.name}
-                onChange={(e) => setNewAdmin((a) => ({ ...a, name: e.target.value }))}
+                onChange={(e) =>
+                  setNewAdmin((a) => ({ ...a, name: e.target.value }))
+                }
                 placeholder="Jordan Lee"
               />
             </div>
@@ -337,13 +487,18 @@ export default function SecurityLimits() {
               <Input
                 type="email"
                 value={newAdmin.email}
-                onChange={(e) => setNewAdmin((a) => ({ ...a, email: e.target.value }))}
+                onChange={(e) =>
+                  setNewAdmin((a) => ({ ...a, email: e.target.value }))
+                }
                 placeholder="jordan.lee@nexbot.io"
               />
             </div>
             <div className="space-y-1.5">
               <Label>Role</Label>
-              <Select value={newAdmin.role} onValueChange={(v) => setNewAdmin((a) => ({ ...a, role: v }))}>
+              <Select
+                value={newAdmin.role}
+                onValueChange={(v) => setNewAdmin((a) => ({ ...a, role: v }))}
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -368,19 +523,32 @@ export default function SecurityLimits() {
       </Dialog>
 
       {/* Edit Admin Role Dialog */}
-      <Dialog open={Boolean(editingAdmin)} onOpenChange={(open) => !open && setEditingAdmin(null)}>
+      <Dialog
+        open={Boolean(editingAdmin)}
+        onOpenChange={(open) => !open && setEditingAdmin(null)}
+      >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editingAdmin ? `Edit ${editingAdmin.name}` : ''}</DialogTitle>
-            <DialogDescription>Update role and workspace access status</DialogDescription>
+            <DialogTitle>
+              {editingAdmin ? `Edit ${editingAdmin.name}` : ""}
+            </DialogTitle>
+            <DialogDescription>
+              Update role and workspace access status
+            </DialogDescription>
           </DialogHeader>
           {editingAdmin && (
-            <form id="edit-admin-form" onSubmit={handleSaveAdminRole} className="space-y-4">
+            <form
+              id="edit-admin-form"
+              onSubmit={handleSaveAdminRole}
+              className="space-y-4"
+            >
               <div className="space-y-1.5">
                 <Label>Role</Label>
                 <Select
                   value={editingAdmin.role}
-                  onValueChange={(v) => setEditingAdmin((a) => ({ ...a, role: v }))}
+                  onValueChange={(v) =>
+                    setEditingAdmin((a) => ({ ...a, role: v }))
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -397,7 +565,9 @@ export default function SecurityLimits() {
                 <Label>Access Status</Label>
                 <Select
                   value={editingAdmin.status}
-                  onValueChange={(v) => setEditingAdmin((a) => ({ ...a, status: v }))}
+                  onValueChange={(v) =>
+                    setEditingAdmin((a) => ({ ...a, status: v }))
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue />

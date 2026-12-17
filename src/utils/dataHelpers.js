@@ -1,4 +1,13 @@
-export function filterAndSortItems(items, { search = '', searchFields = [], filters = {}, sortBy = '', sortOrder = 'desc' }) {
+export function filterAndSortItems(
+  items,
+  {
+    search = "",
+    searchFields = [],
+    filters = {},
+    sortBy = "",
+    sortOrder = "desc",
+  },
+) {
   let result = [...items];
 
   const query = search.trim().toLowerCase();
@@ -6,14 +15,21 @@ export function filterAndSortItems(items, { search = '', searchFields = [], filt
     result = result.filter((item) =>
       searchFields.some((field) => {
         const val = item[field];
-        return val !== undefined && val !== null && String(val).toLowerCase().includes(query);
-      })
+        return (
+          val !== undefined &&
+          val !== null &&
+          String(val).toLowerCase().includes(query)
+        );
+      }),
     );
   }
 
   Object.entries(filters).forEach(([key, value]) => {
-    if (value && value !== 'all') {
-      result = result.filter((item) => String(item[key]).toLowerCase() === String(value).toLowerCase());
+    if (value && value !== "all") {
+      result = result.filter(
+        (item) =>
+          String(item[key]).toLowerCase() === String(value).toLowerCase(),
+      );
     }
   });
 
@@ -25,11 +41,11 @@ export function filterAndSortItems(items, { search = '', searchFields = [], filt
       if (aVal === undefined || aVal === null) return 1;
       if (bVal === undefined || bVal === null) return -1;
 
-      if (typeof aVal === 'number' && typeof bVal === 'number') {
-        return sortOrder === 'asc' ? aVal - bVal : bVal - aVal;
+      if (typeof aVal === "number" && typeof bVal === "number") {
+        return sortOrder === "asc" ? aVal - bVal : bVal - aVal;
       }
       const comparison = String(aVal).localeCompare(String(bVal));
-      return sortOrder === 'asc' ? comparison : -comparison;
+      return sortOrder === "asc" ? comparison : -comparison;
     });
   }
 

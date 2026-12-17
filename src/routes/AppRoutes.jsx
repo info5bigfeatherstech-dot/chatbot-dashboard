@@ -1,14 +1,14 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
-import MainLayout from '@/components/layout/MainLayout';
-import AITools from '@/pages/AITools';
-import Conversations from '@/pages/Conversations';
-import Customers from '@/pages/Customers';
-import Dashboard from '@/pages/Dashboard';
-import ModelsAPI from '@/pages/ModelsAPI';
-import PerformanceLogs from '@/pages/PerformanceLogs';
-import SecurityLimits from '@/pages/SecurityLimits';
-import Settings from '@/pages/Settings';
-import UsageCosts from '@/pages/UsageCosts';
+import { Navigate, Route, Routes } from "react-router-dom";
+import MainLayout from "@/components/layout/MainLayout";
+import AITools from "@/pages/AITools";
+import Conversations from "@/pages/Conversations";
+import Customers from "@/pages/Customers";
+import Dashboard from "@/pages/Dashboard";
+import ModelsAPI from "@/pages/ModelsAPI";
+import PerformanceLogs from "@/pages/PerformanceLogs";
+import SecurityLimits from "@/pages/SecurityLimits";
+import Settings from "@/pages/Settings";
+import UsageCosts from "@/pages/UsageCosts";
 
 export default function AppRoutes() {
   return (
@@ -17,7 +17,10 @@ export default function AppRoutes() {
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="conversations" element={<Conversations />} />
-        <Route path="conversations/:conversationId" element={<Conversations />} />
+        <Route
+          path="conversations/:conversationId"
+          element={<Conversations />}
+        />
         <Route path="customers" element={<Customers />} />
         <Route path="customers/:customerId" element={<Customers />} />
         <Route path="ai-tools" element={<AITools />} />

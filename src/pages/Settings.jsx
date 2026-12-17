@@ -1,32 +1,42 @@
-import { Bell, Bot, MessageSquare, Plus, RotateCcw, Save, Sliders, Trash2, Wrench } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import ConfirmDialog from '@/components/common/ConfirmDialog';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import {
+  Bell,
+  Bot,
+  MessageSquare,
+  Plus,
+  RotateCcw,
+  Save,
+  Sliders,
+  Trash2,
+  Wrench,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Textarea } from '@/components/ui/textarea';
-import { DEFAULT_SETTINGS } from '@/data/settingsData';
-import { useDashboardStore } from '@/store/useDashboardStore';
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { DEFAULT_SETTINGS } from "@/data/settingsData";
+import { useDashboardStore } from "@/store/useDashboardStore";
 
-const STORAGE_KEY = 'nexbot_dashboard_settings_v1';
+const STORAGE_KEY = "nexbot_dashboard_settings_v1";
 
 const TABS = [
-  { id: 'general', label: 'General', icon: Sliders },
-  { id: 'aiBehavior', label: 'AI Behavior', icon: Bot },
-  { id: 'chatInterface', label: 'Chat Interface', icon: MessageSquare },
-  { id: 'notifications', label: 'Notifications', icon: Bell },
-  { id: 'maintenance', label: 'Maintenance', icon: Wrench },
+  { id: "general", label: "General", icon: Sliders },
+  { id: "aiBehavior", label: "AI Behavior", icon: Bot },
+  { id: "chatInterface", label: "Chat Interface", icon: MessageSquare },
+  { id: "notifications", label: "Notifications", icon: Bell },
+  { id: "maintenance", label: "Maintenance", icon: Wrench },
 ];
 
 function loadSavedSettings() {
@@ -40,24 +50,25 @@ function loadSavedSettings() {
 }
 
 export default function Settings() {
-  const [activeTab, setActiveTab] = useState('general');
+  const [activeTab, setActiveTab] = useState("general");
   const [savedSnapshot, setSavedSnapshot] = useState(() => loadSavedSettings());
   const [settings, setSettings] = useState(() => loadSavedSettings());
-  const [newQuestion, setNewQuestion] = useState('');
+  const [newQuestion, setNewQuestion] = useState("");
   const [resetOpen, setResetOpen] = useState(false);
   const addToast = useDashboardStore((s) => s.addToast);
 
-  const hasUnsavedChanges = JSON.stringify(settings) !== JSON.stringify(savedSnapshot);
+  const hasUnsavedChanges =
+    JSON.stringify(settings) !== JSON.stringify(savedSnapshot);
 
   useEffect(() => {
     const handleBeforeUnload = (e) => {
       if (hasUnsavedChanges) {
         e.preventDefault();
-        e.returnValue = '';
+        e.returnValue = "";
       }
     };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [hasUnsavedChanges]);
 
   const updateSection = (section, key, value) => {
@@ -74,9 +85,17 @@ export default function Settings() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
       setSavedSnapshot(settings);
-      addToast({ title: 'Settings saved', description: 'Persisted to browser localStorage.', type: 'success' });
+      addToast({
+        title: "Settings saved",
+        description: "Persisted to browser localStorage.",
+        type: "success",
+      });
     } catch {
-      addToast({ title: 'Save failed', description: 'Unable to write to localStorage.', type: 'error' });
+      addToast({
+        title: "Save failed",
+        description: "Unable to write to localStorage.",
+        type: "error",
+      });
     }
   };
 
@@ -84,23 +103,27 @@ export default function Settings() {
     localStorage.removeItem(STORAGE_KEY);
     setSettings(DEFAULT_SETTINGS);
     setSavedSnapshot(DEFAULT_SETTINGS);
-    addToast({ title: 'Settings reset', description: 'Restored factory defaults.', type: 'info' });
+    addToast({
+      title: "Settings reset",
+      description: "Restored factory defaults.",
+      type: "info",
+    });
   };
 
   const addSuggestedQuestion = () => {
     if (!newQuestion.trim()) return;
-    updateSection('chatInterface', 'suggestedQuestions', [
+    updateSection("chatInterface", "suggestedQuestions", [
       ...settings.chatInterface.suggestedQuestions,
       newQuestion.trim(),
     ]);
-    setNewQuestion('');
+    setNewQuestion("");
   };
 
   const removeSuggestedQuestion = (idx) => {
     updateSection(
-      'chatInterface',
-      'suggestedQuestions',
-      settings.chatInterface.suggestedQuestions.filter((_, i) => i !== idx)
+      "chatInterface",
+      "suggestedQuestions",
+      settings.chatInterface.suggestedQuestions.filter((_, i) => i !== idx),
     );
   };
 
@@ -112,10 +135,13 @@ export default function Settings() {
             <h1 className="text-[24px] font-semibold tracking-tight text-foreground sm:text-[26px]">
               Settings
             </h1>
-            {hasUnsavedChanges && <Badge variant="warning">Unsaved changes</Badge>}
+            {hasUnsavedChanges && (
+              <Badge variant="warning">Unsaved changes</Badge>
+            )}
           </div>
           <p className="mt-1 text-[13px] text-muted-foreground">
-            Configure Nexbot behavior, storefront chat widget appearance, and alerts.
+            Configure Nexbot behavior, storefront chat widget appearance, and
+            alerts.
           </p>
         </div>
 
@@ -152,7 +178,9 @@ export default function Settings() {
                 <Label>Chatbot Name</Label>
                 <Input
                   value={settings.general.chatbotName}
-                  onChange={(e) => updateSection('general', 'chatbotName', e.target.value)}
+                  onChange={(e) =>
+                    updateSection("general", "chatbotName", e.target.value)
+                  }
                 />
               </div>
               <div className="space-y-1.5">
@@ -160,7 +188,9 @@ export default function Settings() {
                 <Textarea
                   rows={2}
                   value={settings.general.description}
-                  onChange={(e) => updateSection('general', 'description', e.target.value)}
+                  onChange={(e) =>
+                    updateSection("general", "description", e.target.value)
+                  }
                 />
               </div>
               <div className="space-y-1.5">
@@ -168,7 +198,9 @@ export default function Settings() {
                 <Textarea
                   rows={2}
                   value={settings.general.welcomeMessage}
-                  onChange={(e) => updateSection('general', 'welcomeMessage', e.target.value)}
+                  onChange={(e) =>
+                    updateSection("general", "welcomeMessage", e.target.value)
+                  }
                 />
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -176,7 +208,9 @@ export default function Settings() {
                   <Label>Default Language</Label>
                   <Select
                     value={settings.general.defaultLanguage}
-                    onValueChange={(v) => updateSection('general', 'defaultLanguage', v)}
+                    onValueChange={(v) =>
+                      updateSection("general", "defaultLanguage", v)
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue />
@@ -194,30 +228,45 @@ export default function Settings() {
                   <Label>Time Zone</Label>
                   <Select
                     value={settings.general.timezone}
-                    onValueChange={(v) => updateSection('general', 'timezone', v)}
+                    onValueChange={(v) =>
+                      updateSection("general", "timezone", v)
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="UTC-05:00 (Eastern Time)">UTC-05:00 (Eastern Time)</SelectItem>
-                      <SelectItem value="UTC-08:00 (Pacific Time)">UTC-08:00 (Pacific Time)</SelectItem>
-                      <SelectItem value="UTC+00:00 (UTC)">UTC+00:00 (UTC)</SelectItem>
-                      <SelectItem value="UTC+01:00 (Central European)">UTC+01:00 (Central European)</SelectItem>
+                      <SelectItem value="UTC-05:00 (Eastern Time)">
+                        UTC-05:00 (Eastern Time)
+                      </SelectItem>
+                      <SelectItem value="UTC-08:00 (Pacific Time)">
+                        UTC-08:00 (Pacific Time)
+                      </SelectItem>
+                      <SelectItem value="UTC+00:00 (UTC)">
+                        UTC+00:00 (UTC)
+                      </SelectItem>
+                      <SelectItem value="UTC+01:00 (Central European)">
+                        UTC+01:00 (Central European)
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
             </TabsContent>
 
-            <TabsContent value="aiBehavior" className="mt-0 max-w-2xl space-y-4">
+            <TabsContent
+              value="aiBehavior"
+              className="mt-0 max-w-2xl space-y-4"
+            >
               <h2 className="text-[16px] font-semibold">AI Behavior</h2>
               <div className="space-y-1.5">
                 <Label>System Prompt</Label>
                 <Textarea
                   rows={4}
                   value={settings.aiBehavior.systemPrompt}
-                  onChange={(e) => updateSection('aiBehavior', 'systemPrompt', e.target.value)}
+                  onChange={(e) =>
+                    updateSection("aiBehavior", "systemPrompt", e.target.value)
+                  }
                   className="font-mono text-[12px]"
                 />
               </div>
@@ -226,15 +275,23 @@ export default function Settings() {
                   <Label>Response Style</Label>
                   <Select
                     value={settings.aiBehavior.responseStyle}
-                    onValueChange={(v) => updateSection('aiBehavior', 'responseStyle', v)}
+                    onValueChange={(v) =>
+                      updateSection("aiBehavior", "responseStyle", v)
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Balanced & Helpful">Balanced & Helpful</SelectItem>
-                      <SelectItem value="Concise & Direct">Concise & Direct</SelectItem>
-                      <SelectItem value="Detailed & Consultative">Detailed & Consultative</SelectItem>
+                      <SelectItem value="Balanced & Helpful">
+                        Balanced & Helpful
+                      </SelectItem>
+                      <SelectItem value="Concise & Direct">
+                        Concise & Direct
+                      </SelectItem>
+                      <SelectItem value="Detailed & Consultative">
+                        Detailed & Consultative
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -242,7 +299,9 @@ export default function Settings() {
                   <Label>Default Model</Label>
                   <Select
                     value={settings.aiBehavior.defaultModel}
-                    onValueChange={(v) => updateSection('aiBehavior', 'defaultModel', v)}
+                    onValueChange={(v) =>
+                      updateSection("aiBehavior", "defaultModel", v)
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue />
@@ -259,27 +318,46 @@ export default function Settings() {
                   <Input
                     type="number"
                     value={settings.aiBehavior.maxResponseLength}
-                    onChange={(e) => updateSection('aiBehavior', 'maxResponseLength', Number(e.target.value))}
+                    onChange={(e) =>
+                      updateSection(
+                        "aiBehavior",
+                        "maxResponseLength",
+                        Number(e.target.value),
+                      )
+                    }
                   />
                 </div>
               </div>
               <div className="flex items-center justify-between rounded-lg border border-border bg-muted px-4 py-3">
-                <span className="text-[13px] font-medium">Enable Streaming Responses</span>
+                <span className="text-[13px] font-medium">
+                  Enable Streaming Responses
+                </span>
                 <Switch
                   checked={settings.aiBehavior.streamingEnabled}
-                  onCheckedChange={(checked) => updateSection('aiBehavior', 'streamingEnabled', checked)}
+                  onCheckedChange={(checked) =>
+                    updateSection("aiBehavior", "streamingEnabled", checked)
+                  }
                 />
               </div>
             </TabsContent>
 
-            <TabsContent value="chatInterface" className="mt-0 max-w-2xl space-y-4">
+            <TabsContent
+              value="chatInterface"
+              className="mt-0 max-w-2xl space-y-4"
+            >
               <h2 className="text-[16px] font-semibold">Chat Interface</h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label>Chatbot Title</Label>
                   <Input
                     value={settings.chatInterface.chatbotTitle}
-                    onChange={(e) => updateSection('chatInterface', 'chatbotTitle', e.target.value)}
+                    onChange={(e) =>
+                      updateSection(
+                        "chatInterface",
+                        "chatbotTitle",
+                        e.target.value,
+                      )
+                    }
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -288,12 +366,24 @@ export default function Settings() {
                     <input
                       type="color"
                       value={settings.chatInterface.primaryColor}
-                      onChange={(e) => updateSection('chatInterface', 'primaryColor', e.target.value)}
+                      onChange={(e) =>
+                        updateSection(
+                          "chatInterface",
+                          "primaryColor",
+                          e.target.value,
+                        )
+                      }
                       className="h-9 w-12 cursor-pointer rounded-md border border-input bg-card p-0.5"
                     />
                     <Input
                       value={settings.chatInterface.primaryColor}
-                      onChange={(e) => updateSection('chatInterface', 'primaryColor', e.target.value)}
+                      onChange={(e) =>
+                        updateSection(
+                          "chatInterface",
+                          "primaryColor",
+                          e.target.value,
+                        )
+                      }
                       className="font-mono"
                     />
                   </div>
@@ -304,7 +394,13 @@ export default function Settings() {
                 <Label>Welcome Screen Text</Label>
                 <Input
                   value={settings.chatInterface.welcomeScreenText}
-                  onChange={(e) => updateSection('chatInterface', 'welcomeScreenText', e.target.value)}
+                  onChange={(e) =>
+                    updateSection(
+                      "chatInterface",
+                      "welcomeScreenText",
+                      e.target.value,
+                    )
+                  }
                 />
               </div>
 
@@ -342,21 +438,46 @@ export default function Settings() {
               </div>
 
               <div className="flex items-center justify-between rounded-lg border border-border bg-muted px-4 py-3">
-                <span className="text-[13px] font-medium">Show Typing Indicator</span>
+                <span className="text-[13px] font-medium">
+                  Show Typing Indicator
+                </span>
                 <Switch
                   checked={settings.chatInterface.typingIndicator}
-                  onCheckedChange={(checked) => updateSection('chatInterface', 'typingIndicator', checked)}
+                  onCheckedChange={(checked) =>
+                    updateSection("chatInterface", "typingIndicator", checked)
+                  }
                 />
               </div>
             </TabsContent>
 
-            <TabsContent value="notifications" className="mt-0 max-w-2xl space-y-3">
-              <h2 className="mb-2 text-[16px] font-semibold">Notification Preferences</h2>
+            <TabsContent
+              value="notifications"
+              className="mt-0 max-w-2xl space-y-3"
+            >
+              <h2 className="mb-2 text-[16px] font-semibold">
+                Notification Preferences
+              </h2>
               {[
-                { key: 'apiErrors', label: 'API error notifications', desc: 'Notify admins when simulated API calls return 4xx/5xx.' },
-                { key: 'usageLimits', label: 'Usage limit notifications', desc: 'Alert when token or monthly budget thresholds are reached.' },
-                { key: 'failedRequests', label: 'Failed request notifications', desc: 'Trigger alerts on tool execution timeouts.' },
-                { key: 'systemAlerts', label: 'System alerts', desc: 'Receive announcements and configuration audit summaries.' },
+                {
+                  key: "apiErrors",
+                  label: "API error notifications",
+                  desc: "Notify admins when simulated API calls return 4xx/5xx.",
+                },
+                {
+                  key: "usageLimits",
+                  label: "Usage limit notifications",
+                  desc: "Alert when token or monthly budget thresholds are reached.",
+                },
+                {
+                  key: "failedRequests",
+                  label: "Failed request notifications",
+                  desc: "Trigger alerts on tool execution timeouts.",
+                },
+                {
+                  key: "systemAlerts",
+                  label: "System alerts",
+                  desc: "Receive announcements and configuration audit summaries.",
+                },
               ].map((item) => (
                 <div
                   key={item.key}
@@ -364,28 +485,40 @@ export default function Settings() {
                 >
                   <div>
                     <p className="text-[13px] font-medium">{item.label}</p>
-                    <p className="text-[12px] text-muted-foreground">{item.desc}</p>
+                    <p className="text-[12px] text-muted-foreground">
+                      {item.desc}
+                    </p>
                   </div>
                   <Switch
                     checked={settings.notifications[item.key]}
-                    onCheckedChange={(checked) => updateSection('notifications', item.key, checked)}
+                    onCheckedChange={(checked) =>
+                      updateSection("notifications", item.key, checked)
+                    }
                   />
                 </div>
               ))}
             </TabsContent>
 
-            <TabsContent value="maintenance" className="mt-0 max-w-2xl space-y-4">
+            <TabsContent
+              value="maintenance"
+              className="mt-0 max-w-2xl space-y-4"
+            >
               <h2 className="text-[16px] font-semibold">Maintenance Mode</h2>
               <div className="flex items-center justify-between rounded-lg border border-border bg-muted px-4 py-3">
                 <div>
-                  <p className="text-[13px] font-medium">Enable Maintenance Mode</p>
+                  <p className="text-[13px] font-medium">
+                    Enable Maintenance Mode
+                  </p>
                   <p className="text-[12px] text-muted-foreground">
-                    Temporarily pause storefront chatbot responses and display a custom message.
+                    Temporarily pause storefront chatbot responses and display a
+                    custom message.
                   </p>
                 </div>
                 <Switch
                   checked={settings.maintenance.enabled}
-                  onCheckedChange={(checked) => updateSection('maintenance', 'enabled', checked)}
+                  onCheckedChange={(checked) =>
+                    updateSection("maintenance", "enabled", checked)
+                  }
                 />
               </div>
               <div className="space-y-1.5">
@@ -393,7 +526,9 @@ export default function Settings() {
                 <Textarea
                   rows={3}
                   value={settings.maintenance.message}
-                  onChange={(e) => updateSection('maintenance', 'message', e.target.value)}
+                  onChange={(e) =>
+                    updateSection("maintenance", "message", e.target.value)
+                  }
                 />
               </div>
             </TabsContent>

@@ -1,14 +1,20 @@
-import { Activity, Coins, Cpu, DollarSign, Pencil } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { DailyCostChart } from '@/components/charts/CostChart';
-import UsageChart from '@/components/charts/UsageChart';
-import DataTable from '@/components/common/DataTable';
-import DateRangePicker from '@/components/common/DateRangePicker';
-import FilterDropdown from '@/components/common/FilterDropdown';
-import StatCard from '@/components/common/StatCard';
-import StatusBadge from '@/components/common/StatusBadge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Activity, Coins, Cpu, DollarSign, Pencil } from "lucide-react";
+import { useMemo, useState } from "react";
+import { DailyCostChart } from "@/components/charts/CostChart";
+import UsageChart from "@/components/charts/UsageChart";
+import DataTable from "@/components/common/DataTable";
+import DateRangePicker from "@/components/common/DateRangePicker";
+import FilterDropdown from "@/components/common/FilterDropdown";
+import StatCard from "@/components/common/StatCard";
+import StatusBadge from "@/components/common/StatusBadge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -16,19 +22,28 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Progress } from '@/components/ui/progress';
-import { INITIAL_BUDGET, INITIAL_USAGE_RECORDS, USAGE_CHARTS_DATA } from '@/data/usageData';
-import { useDashboardStore } from '@/store/useDashboardStore';
-import { filterAndSortItems, paginateItems } from '@/utils/dataHelpers';
-import { formatCompactNumber, formatCurrency, formatDateTime, formatNumber } from '@/utils/formatters';
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
+import {
+  INITIAL_BUDGET,
+  INITIAL_USAGE_RECORDS,
+  USAGE_CHARTS_DATA,
+} from "@/data/usageData";
+import { useDashboardStore } from "@/store/useDashboardStore";
+import { filterAndSortItems, paginateItems } from "@/utils/dataHelpers";
+import {
+  formatCompactNumber,
+  formatCurrency,
+  formatDateTime,
+  formatNumber,
+} from "@/utils/formatters";
 
 export default function UsageCosts() {
-  const [range, setRange] = useState('7d');
-  const [modelFilter, setModelFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [range, setRange] = useState("7d");
+  const [modelFilter, setModelFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [budget, setBudget] = useState(INITIAL_BUDGET);
   const [budgetModalOpen, setBudgetModalOpen] = useState(false);
@@ -38,27 +53,44 @@ export default function UsageCosts() {
   });
   const addToast = useDashboardStore((s) => s.addToast);
 
-  const rangeMultiplier = range === 'today' ? 0.15 : range === '30d' ? 4.1 : range === 'custom' ? 2.2 : 1;
+  const rangeMultiplier =
+    range === "today"
+      ? 0.15
+      : range === "30d"
+        ? 4.1
+        : range === "custom"
+          ? 2.2
+          : 1;
 
   const filteredRecords = useMemo(
     () =>
       filterAndSortItems(INITIAL_USAGE_RECORDS, {
         filters: { model: modelFilter, status: statusFilter },
-        sortBy: 'timestamp',
-        sortOrder: 'desc',
+        sortBy: "timestamp",
+        sortOrder: "desc",
       }),
-    [modelFilter, statusFilter]
+    [modelFilter, statusFilter],
   );
 
-  const paginated = useMemo(() => paginateItems(filteredRecords, page, 6), [filteredRecords, page]);
+  const paginated = useMemo(
+    () => paginateItems(filteredRecords, page, 6),
+    [filteredRecords, page],
+  );
 
   const remaining = Math.max(0, budget.monthlyBudget - budget.consumed);
-  const usagePct = Math.min(100, (budget.consumed / budget.monthlyBudget) * 100);
+  const usagePct = Math.min(
+    100,
+    (budget.consumed / budget.monthlyBudget) * 100,
+  );
 
   const handleSaveBudget = (e) => {
     e.preventDefault();
     if (budgetForm.monthlyBudget < 50) {
-      addToast({ title: 'Invalid budget', description: 'Monthly budget must be at least $50.', type: 'error' });
+      addToast({
+        title: "Invalid budget",
+        description: "Monthly budget must be at least $50.",
+        type: "error",
+      });
       return;
     }
     setBudget((prev) => ({
@@ -67,48 +99,62 @@ export default function UsageCosts() {
       warningThresholdPct: Number(budgetForm.warningThresholdPct),
     }));
     setBudgetModalOpen(false);
-    addToast({ title: 'Simulated budget updated', type: 'success' });
+    addToast({ title: "Simulated budget updated", type: "success" });
   };
 
   const columns = [
     {
-      key: 'timestamp',
-      label: 'Date & Time',
-      render: (row) => <span className="text-muted-foreground">{formatDateTime(row.timestamp)}</span>,
+      key: "timestamp",
+      label: "Date & Time",
+      render: (row) => (
+        <span className="text-muted-foreground">
+          {formatDateTime(row.timestamp)}
+        </span>
+      ),
     },
     {
-      key: 'conversationId',
-      label: 'Conversation ID',
-      render: (row) => <span className="font-mono text-[12px] text-primary">{row.conversationId}</span>,
+      key: "conversationId",
+      label: "Conversation ID",
+      render: (row) => (
+        <span className="font-mono text-[12px] text-primary">
+          {row.conversationId}
+        </span>
+      ),
     },
     {
-      key: 'model',
-      label: 'Model',
+      key: "model",
+      label: "Model",
       render: (row) => <span className="font-medium">{row.model}</span>,
     },
     {
-      key: 'inputTokens',
-      label: 'Input',
+      key: "inputTokens",
+      label: "Input",
       render: (row) => formatNumber(row.inputTokens),
     },
     {
-      key: 'outputTokens',
-      label: 'Output',
+      key: "outputTokens",
+      label: "Output",
       render: (row) => formatNumber(row.outputTokens),
     },
     {
-      key: 'totalTokens',
-      label: 'Total',
-      render: (row) => <span className="font-medium">{formatNumber(row.totalTokens)}</span>,
+      key: "totalTokens",
+      label: "Total",
+      render: (row) => (
+        <span className="font-medium">{formatNumber(row.totalTokens)}</span>
+      ),
     },
     {
-      key: 'cost',
-      label: 'Est. Cost',
-      render: (row) => <span className="font-mono text-[12px]">{formatCurrency(row.cost, 4)}</span>,
+      key: "cost",
+      label: "Est. Cost",
+      render: (row) => (
+        <span className="font-mono text-[12px]">
+          {formatCurrency(row.cost, 4)}
+        </span>
+      ),
     },
     {
-      key: 'status',
-      label: 'Status',
+      key: "status",
+      label: "Status",
       render: (row) => <StatusBadge status={row.status} />,
     },
   ];
@@ -117,19 +163,22 @@ export default function UsageCosts() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Usage & Costs</h1>
+          <h1 className="text-[20px] font-semibold tracking-tight text-foreground">
+            Usage & Costs
+          </h1>
           <p className="mt-0.5 text-[13px] text-muted-foreground">
-            Simulated token consumption and estimated API expenses (not live OpenAI billing).
+            Simulated token consumption and estimated API expenses (not live
+            OpenAI billing).
           </p>
         </div>
         <DateRangePicker
           value={range}
           onChange={setRange}
           options={[
-            { value: 'today', label: 'Today' },
-            { value: '7d', label: 'Last 7 Days' },
-            { value: '30d', label: 'Last 30 Days' },
-            { value: 'custom', label: 'Custom' },
+            { value: "today", label: "Today" },
+            { value: "7d", label: "Last 7 Days" },
+            { value: "30d", label: "Last 30 Days" },
+            { value: "custom", label: "Custom" },
           ]}
         />
       </div>
@@ -172,7 +221,9 @@ export default function UsageCosts() {
           <div>
             <CardTitle>Monthly Budget</CardTitle>
             <CardDescription className="mt-1">
-              {formatCurrency(budget.consumed)} of {formatCurrency(budget.monthlyBudget)} used ({usagePct.toFixed(1)}%) · {formatCurrency(remaining)} remaining
+              {formatCurrency(budget.consumed)} of{" "}
+              {formatCurrency(budget.monthlyBudget)} used ({usagePct.toFixed(1)}
+              %) · {formatCurrency(remaining)} remaining
             </CardDescription>
           </div>
           <Button
@@ -193,7 +244,11 @@ export default function UsageCosts() {
         <CardContent>
           <Progress
             value={usagePct}
-            indicatorClassName={usagePct >= budget.warningThresholdPct ? 'bg-[#D97706]' : 'bg-primary'}
+            indicatorClassName={
+              usagePct >= budget.warningThresholdPct
+                ? "bg-[#D97706]"
+                : "bg-primary"
+            }
           />
         </CardContent>
       </Card>
@@ -239,10 +294,10 @@ export default function UsageCosts() {
                 setPage(1);
               }}
               options={[
-                { value: 'all', label: 'All Models' },
-                { value: 'GPT-6', label: 'GPT-6' },
-                { value: 'GPT-5.6', label: 'GPT-5.6' },
-                { value: 'GPT-5.5', label: 'GPT-5.5' },
+                { value: "all", label: "All Models" },
+                { value: "GPT-6", label: "GPT-6" },
+                { value: "GPT-5.6", label: "GPT-5.6" },
+                { value: "GPT-5.5", label: "GPT-5.5" },
               ]}
             />
             <FilterDropdown
@@ -253,24 +308,35 @@ export default function UsageCosts() {
                 setPage(1);
               }}
               options={[
-                { value: 'all', label: 'All Statuses' },
-                { value: 'Success', label: 'Success' },
-                { value: 'Failed', label: 'Failed' },
+                { value: "all", label: "All Statuses" },
+                { value: "Success", label: "Success" },
+                { value: "Failed", label: "Failed" },
               ]}
             />
           </div>
         </div>
 
-        <DataTable columns={columns} data={paginated.items} pagination={paginated} onPageChange={setPage} />
+        <DataTable
+          columns={columns}
+          data={paginated.items}
+          pagination={paginated}
+          onPageChange={setPage}
+        />
       </div>
 
       <Dialog open={budgetModalOpen} onOpenChange={setBudgetModalOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Edit Monthly Budget</DialogTitle>
-            <DialogDescription>Update simulated monthly spending cap and alert threshold</DialogDescription>
+            <DialogDescription>
+              Update simulated monthly spending cap and alert threshold
+            </DialogDescription>
           </DialogHeader>
-          <form id="budget-form" onSubmit={handleSaveBudget} className="space-y-4">
+          <form
+            id="budget-form"
+            onSubmit={handleSaveBudget}
+            className="space-y-4"
+          >
             <div className="space-y-1.5">
               <Label>Monthly Budget ($ USD)</Label>
               <Input
@@ -278,7 +344,12 @@ export default function UsageCosts() {
                 min={50}
                 step={50}
                 value={budgetForm.monthlyBudget}
-                onChange={(e) => setBudgetForm((f) => ({ ...f, monthlyBudget: Number(e.target.value) }))}
+                onChange={(e) =>
+                  setBudgetForm((f) => ({
+                    ...f,
+                    monthlyBudget: Number(e.target.value),
+                  }))
+                }
               />
             </div>
             <div className="space-y-1.5">
@@ -288,7 +359,12 @@ export default function UsageCosts() {
                 min={10}
                 max={100}
                 value={budgetForm.warningThresholdPct}
-                onChange={(e) => setBudgetForm((f) => ({ ...f, warningThresholdPct: Number(e.target.value) }))}
+                onChange={(e) =>
+                  setBudgetForm((f) => ({
+                    ...f,
+                    warningThresholdPct: Number(e.target.value),
+                  }))
+                }
               />
             </div>
           </form>

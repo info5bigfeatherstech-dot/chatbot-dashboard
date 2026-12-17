@@ -7,80 +7,91 @@ import {
   Eye,
   MoreHorizontal,
   XCircle,
-} from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { ResponseTimeChart, SimpleBarChart } from '@/components/charts/PerformanceChart';
-import CopyButton from '@/components/common/CopyButton';
-import DataTable from '@/components/common/DataTable';
-import EmptyState from '@/components/common/EmptyState';
-import FilterDropdown from '@/components/common/FilterDropdown';
-import SearchInput from '@/components/common/SearchInput';
-import StatCard from '@/components/common/StatCard';
-import StatusBadge from '@/components/common/StatusBadge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+} from "lucide-react";
+import { useMemo, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import {
+  ResponseTimeChart,
+  SimpleBarChart,
+} from "@/components/charts/PerformanceChart";
+import CopyButton from "@/components/common/CopyButton";
+import DataTable from "@/components/common/DataTable";
+import EmptyState from "@/components/common/EmptyState";
+import FilterDropdown from "@/components/common/FilterDropdown";
+import SearchInput from "@/components/common/SearchInput";
+import StatCard from "@/components/common/StatCard";
+import StatusBadge from "@/components/common/StatusBadge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { INITIAL_LOGS, PERFORMANCE_CHARTS } from '@/data/logsData';
-import { useDashboardStore } from '@/store/useDashboardStore';
-import { filterAndSortItems, paginateItems } from '@/utils/dataHelpers';
-import { exportToCsv, formatDateTime, formatDuration, formatNumber } from '@/utils/formatters';
+} from "@/components/ui/dropdown-menu";
+import { INITIAL_LOGS, PERFORMANCE_CHARTS } from "@/data/logsData";
+import { useDashboardStore } from "@/store/useDashboardStore";
+import { filterAndSortItems, paginateItems } from "@/utils/dataHelpers";
+import {
+  exportToCsv,
+  formatDateTime,
+  formatDuration,
+  formatNumber,
+} from "@/utils/formatters";
 
 export default function PerformanceLogs() {
   const { logId } = useParams();
   const navigate = useNavigate();
   const [logs] = useState(INITIAL_LOGS);
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [modelFilter, setModelFilter] = useState('all');
-  const [errorTypeFilter, setErrorTypeFilter] = useState('all');
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [modelFilter, setModelFilter] = useState("all");
+  const [errorTypeFilter, setErrorTypeFilter] = useState("all");
   const [page, setPage] = useState(1);
   const addToast = useDashboardStore((s) => s.addToast);
 
   const selectedLog = useMemo(
     () => (logId ? logs.find((l) => l.id === logId) : null),
-    [logId, logs]
+    [logId, logs],
   );
 
   const filteredLogs = useMemo(
     () =>
       filterAndSortItems(logs, {
         search,
-        searchFields: ['id', 'conversationId', 'errorMessage'],
+        searchFields: ["id", "conversationId", "errorMessage"],
         filters: {
           status: statusFilter,
           model: modelFilter,
           errorType: errorTypeFilter,
         },
-        sortBy: 'timestamp',
-        sortOrder: 'desc',
+        sortBy: "timestamp",
+        sortOrder: "desc",
       }),
-    [logs, search, statusFilter, modelFilter, errorTypeFilter]
+    [logs, search, statusFilter, modelFilter, errorTypeFilter],
   );
 
-  const paginated = useMemo(() => paginateItems(filteredLogs, page, 6), [filteredLogs, page]);
+  const paginated = useMemo(
+    () => paginateItems(filteredLogs, page, 6),
+    [filteredLogs, page],
+  );
 
   const handleExportCsv = () => {
-    exportToCsv('nexbot-performance-logs.csv', filteredLogs, [
-      { label: 'Timestamp', accessor: 'timestamp' },
-      { label: 'Request ID', accessor: 'id' },
-      { label: 'Conversation ID', accessor: 'conversationId' },
-      { label: 'Request Type', accessor: 'requestType' },
-      { label: 'Model', accessor: 'model' },
-      { label: 'Duration (ms)', accessor: 'durationMs' },
-      { label: 'Status', accessor: 'status' },
-      { label: 'HTTP Status', accessor: 'httpStatus' },
-      { label: 'Error Message', accessor: 'errorMessage' },
+    exportToCsv("nexbot-performance-logs.csv", filteredLogs, [
+      { label: "Timestamp", accessor: "timestamp" },
+      { label: "Request ID", accessor: "id" },
+      { label: "Conversation ID", accessor: "conversationId" },
+      { label: "Request Type", accessor: "requestType" },
+      { label: "Model", accessor: "model" },
+      { label: "Duration (ms)", accessor: "durationMs" },
+      { label: "Status", accessor: "status" },
+      { label: "HTTP Status", accessor: "httpStatus" },
+      { label: "Error Message", accessor: "errorMessage" },
     ]);
     addToast({
-      title: 'Logs exported',
+      title: "Logs exported",
       description: `Downloaded ${filteredLogs.length} records as CSV`,
-      type: 'success',
+      type: "success",
     });
   };
 
@@ -88,11 +99,18 @@ export default function PerformanceLogs() {
     if (!selectedLog) {
       return (
         <div className="space-y-4">
-          <Button variant="outline" size="sm" onClick={() => navigate('/performance-logs')}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate("/performance-logs")}
+          >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Logs
           </Button>
-          <EmptyState title="Log entry not found" description={`No request log found for "${logId}".`} />
+          <EmptyState
+            title="Log entry not found"
+            description={`No request log found for "${logId}".`}
+          />
         </div>
       );
     }
@@ -101,7 +119,11 @@ export default function PerformanceLogs() {
       <div className="space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <Button variant="outline" size="sm" onClick={() => navigate('/performance-logs')}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate("/performance-logs")}
+            >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back
             </Button>
@@ -109,7 +131,9 @@ export default function PerformanceLogs() {
               <h1 className="text-[20px] font-semibold tracking-tight text-foreground font-mono">
                 {selectedLog.id}
               </h1>
-              <p className="text-[12px] text-muted-foreground">{formatDateTime(selectedLog.timestamp)}</p>
+              <p className="text-[12px] text-muted-foreground">
+                {formatDateTime(selectedLog.timestamp)}
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -120,9 +144,15 @@ export default function PerformanceLogs() {
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <StatCard label="HTTP Status" value={selectedLog.httpStatus} />
-          <StatCard label="Duration" value={formatDuration(selectedLog.durationMs)} />
+          <StatCard
+            label="Duration"
+            value={formatDuration(selectedLog.durationMs)}
+          />
           <StatCard label="Model" value={selectedLog.model} />
-          <StatCard label="Total Tokens" value={formatNumber(selectedLog.tokens.total)} />
+          <StatCard
+            label="Total Tokens"
+            value={formatNumber(selectedLog.tokens.total)}
+          />
         </div>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -141,14 +171,18 @@ export default function PerformanceLogs() {
                   variant="link"
                   size="sm"
                   className="h-auto p-0 font-mono text-[12px]"
-                  onClick={() => navigate(`/conversations/${selectedLog.conversationId}`)}
+                  onClick={() =>
+                    navigate(`/conversations/${selectedLog.conversationId}`)
+                  }
                 >
                   {selectedLog.conversationId}
                 </Button>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Associated Tool</span>
-                <span className="font-mono text-[12px]">{selectedLog.toolExecution}</span>
+                <span className="font-mono text-[12px]">
+                  {selectedLog.toolExecution}
+                </span>
               </div>
             </CardContent>
           </Card>
@@ -159,30 +193,47 @@ export default function PerformanceLogs() {
             </CardHeader>
             <CardContent className="grid grid-cols-3 gap-3 text-center">
               <div className="rounded-md bg-muted p-3">
-                <span className="block text-[11px] text-muted-foreground">Input</span>
-                <span className="font-semibold">{formatNumber(selectedLog.tokens.input)}</span>
+                <span className="block text-[11px] text-muted-foreground">
+                  Input
+                </span>
+                <span className="font-semibold">
+                  {formatNumber(selectedLog.tokens.input)}
+                </span>
               </div>
               <div className="rounded-md bg-muted p-3">
-                <span className="block text-[11px] text-muted-foreground">Output</span>
-                <span className="font-semibold">{formatNumber(selectedLog.tokens.output)}</span>
+                <span className="block text-[11px] text-muted-foreground">
+                  Output
+                </span>
+                <span className="font-semibold">
+                  {formatNumber(selectedLog.tokens.output)}
+                </span>
               </div>
               <div className="rounded-md bg-muted p-3">
-                <span className="block text-[11px] text-muted-foreground">Total</span>
-                <span className="font-semibold text-primary">{formatNumber(selectedLog.tokens.total)}</span>
+                <span className="block text-[11px] text-muted-foreground">
+                  Total
+                </span>
+                <span className="font-semibold text-primary">
+                  {formatNumber(selectedLog.tokens.total)}
+                </span>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {selectedLog.status === 'Failed' && (
+        {selectedLog.status === "Failed" && (
           <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-4">
-            <h3 className="text-[13px] font-semibold text-destructive">Error Details</h3>
-            <p className="mt-1 font-mono text-[12px]">{selectedLog.errorMessage}</p>
+            <h3 className="text-[13px] font-semibold text-destructive">
+              Error Details
+            </h3>
+            <p className="mt-1 font-mono text-[12px]">
+              {selectedLog.errorMessage}
+            </p>
           </div>
         )}
 
         <p className="text-[11px] text-[#94A3B8]">
-          Authorization headers, API keys, and sensitive customer PII are redacted from logs.
+          Authorization headers, API keys, and sensitive customer PII are
+          redacted from logs.
         </p>
       </div>
     );
@@ -190,43 +241,55 @@ export default function PerformanceLogs() {
 
   const columns = [
     {
-      key: 'timestamp',
-      label: 'Timestamp',
-      render: (row) => <span className="text-muted-foreground">{formatDateTime(row.timestamp)}</span>,
+      key: "timestamp",
+      label: "Timestamp",
+      render: (row) => (
+        <span className="text-muted-foreground">
+          {formatDateTime(row.timestamp)}
+        </span>
+      ),
     },
     {
-      key: 'id',
-      label: 'Request ID',
-      render: (row) => <span className="font-mono text-[12px] text-primary">{row.id}</span>,
+      key: "id",
+      label: "Request ID",
+      render: (row) => (
+        <span className="font-mono text-[12px] text-primary">{row.id}</span>
+      ),
     },
     {
-      key: 'conversationId',
-      label: 'Conversation',
-      render: (row) => <span className="font-mono text-[12px]">{row.conversationId}</span>,
+      key: "conversationId",
+      label: "Conversation",
+      render: (row) => (
+        <span className="font-mono text-[12px]">{row.conversationId}</span>
+      ),
     },
     {
-      key: 'model',
-      label: 'Model',
+      key: "model",
+      label: "Model",
       render: (row) => <span className="font-medium">{row.model}</span>,
     },
     {
-      key: 'durationMs',
-      label: 'Duration',
+      key: "durationMs",
+      label: "Duration",
       render: (row) => <span>{formatDuration(row.durationMs)}</span>,
     },
     {
-      key: 'status',
-      label: 'Status',
+      key: "status",
+      label: "Status",
       render: (row) => <StatusBadge status={row.status} />,
     },
     {
-      key: 'errorMessage',
-      label: 'Error',
-      render: (row) => <span className="block max-w-[200px] truncate text-muted-foreground">{row.errorMessage}</span>,
+      key: "errorMessage",
+      label: "Error",
+      render: (row) => (
+        <span className="block max-w-[200px] truncate text-muted-foreground">
+          {row.errorMessage}
+        </span>
+      ),
     },
     {
-      key: 'actions',
-      label: 'Actions',
+      key: "actions",
+      label: "Actions",
       render: (row) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
@@ -235,14 +298,20 @@ export default function PerformanceLogs() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-            <DropdownMenuItem onClick={() => navigate(`/performance-logs/${row.id}`)}>
+            <DropdownMenuItem
+              onClick={() => navigate(`/performance-logs/${row.id}`)}
+            >
               <Eye className="h-3.5 w-3.5 text-muted-foreground" />
               View Details
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => {
                 navigator.clipboard?.writeText(row.id);
-                addToast({ title: 'Copied Request ID', description: row.id, type: 'success' });
+                addToast({
+                  title: "Copied Request ID",
+                  description: row.id,
+                  type: "success",
+                });
               }}
             >
               Copy Request ID
@@ -257,7 +326,9 @@ export default function PerformanceLogs() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-[20px] font-semibold tracking-tight text-foreground">Performance & Logs</h1>
+          <h1 className="text-[20px] font-semibold tracking-tight text-foreground">
+            Performance & Logs
+          </h1>
           <p className="mt-0.5 text-[13px] text-muted-foreground">
             API latency metrics and searchable request logs.
           </p>
@@ -269,10 +340,34 @@ export default function PerformanceLogs() {
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Total Requests" value="14,210" change="+14.1%" trend="up" icon={Activity} />
-        <StatCard label="Success Rate" value="99.8%" change="+0.2%" trend="up" icon={CheckCircle2} />
-        <StatCard label="Average Latency" value="640ms" change="-8.5%" trend="up" icon={Clock} />
-        <StatCard label="Failed Requests" value="28" change="-15.2%" trend="up" icon={XCircle} />
+        <StatCard
+          label="Total Requests"
+          value="14,210"
+          change="+14.1%"
+          trend="up"
+          icon={Activity}
+        />
+        <StatCard
+          label="Success Rate"
+          value="99.8%"
+          change="+0.2%"
+          trend="up"
+          icon={CheckCircle2}
+        />
+        <StatCard
+          label="Average Latency"
+          value="640ms"
+          change="-8.5%"
+          trend="up"
+          icon={Clock}
+        />
+        <StatCard
+          label="Failed Requests"
+          value="28"
+          change="-15.2%"
+          trend="up"
+          icon={XCircle}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -322,9 +417,9 @@ export default function PerformanceLogs() {
                 setPage(1);
               }}
               options={[
-                { value: 'all', label: 'All Statuses' },
-                { value: 'Success', label: 'Success' },
-                { value: 'Failed', label: 'Failed' },
+                { value: "all", label: "All Statuses" },
+                { value: "Success", label: "Success" },
+                { value: "Failed", label: "Failed" },
               ]}
             />
             <FilterDropdown
@@ -335,10 +430,10 @@ export default function PerformanceLogs() {
                 setPage(1);
               }}
               options={[
-                { value: 'all', label: 'All Models' },
-                { value: 'GPT-6', label: 'GPT-6' },
-                { value: 'GPT-5.6', label: 'GPT-5.6' },
-                { value: 'GPT-5.5', label: 'GPT-5.5' },
+                { value: "all", label: "All Models" },
+                { value: "GPT-6", label: "GPT-6" },
+                { value: "GPT-5.6", label: "GPT-5.6" },
+                { value: "GPT-5.5", label: "GPT-5.5" },
               ]}
             />
             <FilterDropdown
@@ -349,10 +444,10 @@ export default function PerformanceLogs() {
                 setPage(1);
               }}
               options={[
-                { value: 'all', label: 'All Types' },
-                { value: 'None', label: 'None' },
-                { value: 'Timeout', label: 'Timeout' },
-                { value: 'Rate Limit', label: 'Rate Limit' },
+                { value: "all", label: "All Types" },
+                { value: "None", label: "None" },
+                { value: "Timeout", label: "Timeout" },
+                { value: "Rate Limit", label: "Rate Limit" },
               ]}
             />
           </div>

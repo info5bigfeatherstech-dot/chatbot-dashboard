@@ -6,18 +6,18 @@ import {
   Pencil,
   Wrench,
   XCircle,
-} from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import CopyButton from '@/components/common/CopyButton';
-import EmptyState from '@/components/common/EmptyState';
-import FilterDropdown from '@/components/common/FilterDropdown';
-import SearchInput from '@/components/common/SearchInput';
-import StatCard from '@/components/common/StatCard';
-import StatusBadge from '@/components/common/StatusBadge';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+} from "lucide-react";
+import { useMemo, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import CopyButton from "@/components/common/CopyButton";
+import EmptyState from "@/components/common/EmptyState";
+import FilterDropdown from "@/components/common/FilterDropdown";
+import SearchInput from "@/components/common/SearchInput";
+import StatCard from "@/components/common/StatCard";
+import StatusBadge from "@/components/common/StatusBadge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -25,43 +25,59 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Textarea } from '@/components/ui/textarea';
-import { INITIAL_AI_TOOLS } from '@/data/aiToolsData';
-import { useDashboardStore } from '@/store/useDashboardStore';
-import { filterAndSortItems } from '@/utils/dataHelpers';
-import { formatDateTime, formatDuration, formatNumber } from '@/utils/formatters';
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
+import { INITIAL_AI_TOOLS } from "@/data/aiToolsData";
+import { useDashboardStore } from "@/store/useDashboardStore";
+import { filterAndSortItems } from "@/utils/dataHelpers";
+import {
+  formatDateTime,
+  formatDuration,
+  formatNumber,
+} from "@/utils/formatters";
 
 export default function AITools() {
   const { toolId } = useParams();
   const navigate = useNavigate();
   const [tools, setTools] = useState(INITIAL_AI_TOOLS);
-  const [search, setSearch] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [editingTool, setEditingTool] = useState(null);
-  const [editForm, setEditForm] = useState({ description: '', timeoutMs: 3000, status: 'Enabled' });
+  const [editForm, setEditForm] = useState({
+    description: "",
+    timeoutMs: 3000,
+    status: "Enabled",
+  });
   const addToast = useDashboardStore((s) => s.addToast);
 
   const selectedTool = useMemo(
-    () => (toolId ? tools.find((t) => t.id === toolId || t.name === toolId) : null),
-    [toolId, tools]
+    () =>
+      toolId ? tools.find((t) => t.id === toolId || t.name === toolId) : null,
+    [toolId, tools],
   );
 
   const stats = useMemo(() => {
     const total = tools.length;
-    const enabled = tools.filter((t) => t.status === 'Enabled').length;
-    const disabled = tools.filter((t) => t.status === 'Disabled').length;
+    const enabled = tools.filter((t) => t.status === "Enabled").length;
+    const disabled = tools.filter((t) => t.status === "Disabled").length;
     const failures = tools.reduce((acc, t) => acc + t.failures, 0);
     return { total, enabled, disabled, failures };
   }, [tools]);
@@ -70,19 +86,21 @@ export default function AITools() {
     () =>
       filterAndSortItems(tools, {
         search,
-        searchFields: ['name', 'description', 'category'],
+        searchFields: ["name", "description", "category"],
         filters: { category: categoryFilter },
       }),
-    [tools, search, categoryFilter]
+    [tools, search, categoryFilter],
   );
 
   const toggleToolStatus = (tool, checked) => {
-    const nextStatus = checked ? 'Enabled' : 'Disabled';
-    setTools((prev) => prev.map((t) => (t.id === tool.id ? { ...t, status: nextStatus } : t)));
+    const nextStatus = checked ? "Enabled" : "Disabled";
+    setTools((prev) =>
+      prev.map((t) => (t.id === tool.id ? { ...t, status: nextStatus } : t)),
+    );
     addToast({
       title: `${tool.name} ${nextStatus.toLowerCase()}`,
-      description: 'Updated local tool availability',
-      type: nextStatus === 'Enabled' ? 'success' : 'warning',
+      description: "Updated local tool availability",
+      type: nextStatus === "Enabled" ? "success" : "warning",
     });
   };
 
@@ -99,7 +117,11 @@ export default function AITools() {
   const handleSaveEdit = (e) => {
     e.preventDefault();
     if (!editForm.description.trim() || editForm.timeoutMs < 500) {
-      addToast({ title: 'Validation error', description: 'Timeout must be at least 500ms.', type: 'error' });
+      addToast({
+        title: "Validation error",
+        description: "Timeout must be at least 500ms.",
+        type: "error",
+      });
       return;
     }
     setTools((prev) =>
@@ -111,27 +133,44 @@ export default function AITools() {
               timeoutMs: Number(editForm.timeoutMs),
               status: editForm.status,
             }
-          : t
-      )
+          : t,
+      ),
     );
-    addToast({ title: 'Tool configuration saved', description: editingTool.name, type: 'success' });
+    addToast({
+      title: "Tool configuration saved",
+      description: editingTool.name,
+      type: "success",
+    });
     setEditingTool(null);
   };
 
   const editDialog = (
-    <Dialog open={Boolean(editingTool)} onOpenChange={(open) => !open && setEditingTool(null)}>
+    <Dialog
+      open={Boolean(editingTool)}
+      onOpenChange={(open) => !open && setEditingTool(null)}
+    >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{editingTool ? `Configure ${editingTool.name}` : ''}</DialogTitle>
-          <DialogDescription>Update tool timeout and availability</DialogDescription>
+          <DialogTitle>
+            {editingTool ? `Configure ${editingTool.name}` : ""}
+          </DialogTitle>
+          <DialogDescription>
+            Update tool timeout and availability
+          </DialogDescription>
         </DialogHeader>
-        <form id="edit-tool-form" onSubmit={handleSaveEdit} className="space-y-4">
+        <form
+          id="edit-tool-form"
+          onSubmit={handleSaveEdit}
+          className="space-y-4"
+        >
           <div className="space-y-1.5">
             <Label>Description</Label>
             <Textarea
               rows={3}
               value={editForm.description}
-              onChange={(e) => setEditForm((f) => ({ ...f, description: e.target.value }))}
+              onChange={(e) =>
+                setEditForm((f) => ({ ...f, description: e.target.value }))
+              }
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -143,12 +182,20 @@ export default function AITools() {
                 max={30000}
                 step={100}
                 value={editForm.timeoutMs}
-                onChange={(e) => setEditForm((f) => ({ ...f, timeoutMs: Number(e.target.value) }))}
+                onChange={(e) =>
+                  setEditForm((f) => ({
+                    ...f,
+                    timeoutMs: Number(e.target.value),
+                  }))
+                }
               />
             </div>
             <div className="space-y-1.5">
               <Label>Status</Label>
-              <Select value={editForm.status} onValueChange={(v) => setEditForm((f) => ({ ...f, status: v }))}>
+              <Select
+                value={editForm.status}
+                onValueChange={(v) => setEditForm((f) => ({ ...f, status: v }))}
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -176,11 +223,18 @@ export default function AITools() {
     if (!selectedTool) {
       return (
         <div className="space-y-4">
-          <Button variant="outline" size="sm" onClick={() => navigate('/ai-tools')}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate("/ai-tools")}
+          >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to AI Tools
           </Button>
-          <EmptyState title="Tool not found" description={`No tool found for "${toolId}".`} />
+          <EmptyState
+            title="Tool not found"
+            description={`No tool found for "${toolId}".`}
+          />
         </div>
       );
     }
@@ -189,7 +243,11 @@ export default function AITools() {
       <div className="space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <Button variant="outline" size="sm" onClick={() => navigate('/ai-tools')}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate("/ai-tools")}
+            >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back
             </Button>
@@ -204,7 +262,11 @@ export default function AITools() {
           </div>
           <div className="flex items-center gap-2">
             <StatusBadge status={selectedTool.status} />
-            <Button variant="outline" size="sm" onClick={(e) => openEditModal(selectedTool, e)}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={(e) => openEditModal(selectedTool, e)}
+            >
               <Pencil className="h-3.5 w-3.5" />
               Configure
             </Button>
@@ -212,13 +274,24 @@ export default function AITools() {
         </div>
 
         <Card>
-          <CardContent className="p-4 text-[13px] text-foreground">{selectedTool.description}</CardContent>
+          <CardContent className="p-4 text-[13px] text-foreground">
+            {selectedTool.description}
+          </CardContent>
         </Card>
 
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatCard label="Total Executions" value={formatNumber(selectedTool.totalExecutions)} />
-          <StatCard label="Success Rate" value={`${selectedTool.successRate}%`} />
-          <StatCard label="Avg Execution" value={formatDuration(selectedTool.avgExecutionMs)} />
+          <StatCard
+            label="Total Executions"
+            value={formatNumber(selectedTool.totalExecutions)}
+          />
+          <StatCard
+            label="Success Rate"
+            value={`${selectedTool.successRate}%`}
+          />
+          <StatCard
+            label="Avg Execution"
+            value={formatDuration(selectedTool.avgExecutionMs)}
+          />
           <StatCard label="Failures" value={selectedTool.failures} />
         </div>
 
@@ -238,9 +311,13 @@ export default function AITools() {
               <TableBody>
                 {selectedTool.parameters.map((param) => (
                   <TableRow key={param.name}>
-                    <TableCell className="font-mono text-primary">{param.name}</TableCell>
-                    <TableCell className="font-mono text-muted-foreground">{param.type}</TableCell>
-                    <TableCell>{param.required ? 'Yes' : 'No'}</TableCell>
+                    <TableCell className="font-mono text-primary">
+                      {param.name}
+                    </TableCell>
+                    <TableCell className="font-mono text-muted-foreground">
+                      {param.type}
+                    </TableCell>
+                    <TableCell>{param.required ? "Yes" : "No"}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -255,15 +332,23 @@ export default function AITools() {
               {selectedTool.recentLogs.map((log) => (
                 <div
                   key={log.id}
-                  onClick={() => navigate(`/conversations/${log.conversationId}`)}
+                  onClick={() =>
+                    navigate(`/conversations/${log.conversationId}`)
+                  }
                   className="flex items-center justify-between rounded-md border border-border bg-card px-3.5 py-2.5 text-[12px] cursor-pointer hover:bg-muted/60"
                 >
                   <div>
-                    <span className="font-mono text-primary">{log.conversationId}</span>
-                    <span className="ml-2 text-muted-foreground">{formatDateTime(log.timestamp)}</span>
+                    <span className="font-mono text-primary">
+                      {log.conversationId}
+                    </span>
+                    <span className="ml-2 text-muted-foreground">
+                      {formatDateTime(log.timestamp)}
+                    </span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-muted-foreground">{formatDuration(log.durationMs)}</span>
+                    <span className="text-muted-foreground">
+                      {formatDuration(log.durationMs)}
+                    </span>
                     <StatusBadge status={log.status} />
                   </div>
                 </div>
@@ -275,7 +360,10 @@ export default function AITools() {
         <Card>
           <CardHeader className="flex-row items-center justify-between space-y-0">
             <CardTitle>JSON Schema</CardTitle>
-            <CopyButton text={JSON.stringify(selectedTool.schema, null, 2)} label="Copy Schema" />
+            <CopyButton
+              text={JSON.stringify(selectedTool.schema, null, 2)}
+              label="Copy Schema"
+            />
           </CardHeader>
           <CardContent>
             <pre className="overflow-x-auto rounded-lg border border-border bg-muted p-4 font-mono text-[12px]">
@@ -292,7 +380,9 @@ export default function AITools() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[20px] font-semibold tracking-tight text-foreground">AI Tools</h1>
+        <h1 className="text-[20px] font-semibold tracking-tight text-foreground">
+          AI Tools
+        </h1>
         <p className="mt-0.5 text-[13px] text-muted-foreground">
           Manage backend functions available to the OpenAI model.
         </p>
@@ -302,7 +392,11 @@ export default function AITools() {
         <StatCard label="Total Tools" value={stats.total} icon={Wrench} />
         <StatCard label="Enabled" value={stats.enabled} icon={CheckCircle2} />
         <StatCard label="Disabled" value={stats.disabled} icon={XCircle} />
-        <StatCard label="Failures" value={stats.failures} icon={AlertTriangle} />
+        <StatCard
+          label="Failures"
+          value={stats.failures}
+          icon={AlertTriangle}
+        />
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -317,17 +411,20 @@ export default function AITools() {
           value={categoryFilter}
           onChange={setCategoryFilter}
           options={[
-            { value: 'all', label: 'All Categories' },
-            { value: 'Catalog', label: 'Catalog' },
-            { value: 'Inventory', label: 'Inventory' },
-            { value: 'Orders', label: 'Orders' },
-            { value: 'Support', label: 'Support' },
+            { value: "all", label: "All Categories" },
+            { value: "Catalog", label: "Catalog" },
+            { value: "Inventory", label: "Inventory" },
+            { value: "Orders", label: "Orders" },
+            { value: "Support", label: "Support" },
           ]}
         />
       </div>
 
       {filteredTools.length === 0 ? (
-        <EmptyState title="No tools match your filter" description="Try another category or search term." />
+        <EmptyState
+          title="No tools match your filter"
+          description="Try another category or search term."
+        />
       ) : (
         <Card className="overflow-hidden">
           <Table>
@@ -351,8 +448,12 @@ export default function AITools() {
                 >
                   <TableCell>
                     <div>
-                      <span className="font-mono text-[13px] font-medium text-foreground">{tool.name}</span>
-                      <p className="max-w-[300px] truncate text-[12px] text-muted-foreground">{tool.description}</p>
+                      <span className="font-mono text-[13px] font-medium text-foreground">
+                        {tool.name}
+                      </span>
+                      <p className="max-w-[300px] truncate text-[12px] text-muted-foreground">
+                        {tool.description}
+                      </p>
                     </div>
                   </TableCell>
                   <TableCell>
@@ -360,21 +461,36 @@ export default function AITools() {
                   </TableCell>
                   <TableCell>{formatNumber(tool.totalExecutions)}</TableCell>
                   <TableCell>{tool.successRate}%</TableCell>
-                  <TableCell className="text-muted-foreground">{formatDuration(tool.avgExecutionMs)}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {formatDuration(tool.avgExecutionMs)}
+                  </TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
                     <Switch
-                      checked={tool.status === 'Enabled'}
-                      onCheckedChange={(checked) => toggleToolStatus(tool, checked)}
+                      checked={tool.status === "Enabled"}
+                      onCheckedChange={(checked) =>
+                        toggleToolStatus(tool, checked)
+                      }
                       aria-label={`Toggle ${tool.name}`}
                     />
                   </TableCell>
-                  <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                  <TableCell
+                    className="text-right"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <div className="inline-flex items-center gap-1">
-                      <Button variant="ghost" size="sm" onClick={(e) => openEditModal(tool, e)}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => openEditModal(tool, e)}
+                      >
                         <Pencil className="h-3.5 w-3.5" />
                         Edit
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => navigate(`/ai-tools/${tool.id}`)}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => navigate(`/ai-tools/${tool.id}`)}
+                      >
                         <Code2 className="h-3.5 w-3.5" />
                         Schema
                       </Button>
