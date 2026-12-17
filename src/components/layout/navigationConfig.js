@@ -3,6 +3,7 @@ import {
   BarChart3,
   Bot,
   Cpu,
+  Languages,
   LayoutDashboard,
   MessageSquare,
   Settings,
@@ -38,6 +39,7 @@ export const NAV_GROUPS = [
     title: 'CONFIGURATION',
     items: [
       { name: 'Security & Limits', path: '/security-limits', icon: Shield },
+      { name: 'Language & Localization', path: '/languages', icon: Languages },
       { name: 'Settings', path: '/settings', icon: Settings },
     ],
   },

@@ -4,6 +4,7 @@ import AITools from "@/pages/AITools";
 import Conversations from "@/pages/Conversations";
 import Customers from "@/pages/Customers";
 import Dashboard from "@/pages/Dashboard";
+import Languages from "@/pages/Languages";
 import ModelsAPI from "@/pages/ModelsAPI";
 import PerformanceLogs from "@/pages/PerformanceLogs";
 import SecurityLimits from "@/pages/SecurityLimits";
@@ -30,6 +31,7 @@ export default function AppRoutes() {
         <Route path="performance-logs" element={<PerformanceLogs />} />
         <Route path="performance-logs/:logId" element={<PerformanceLogs />} />
         <Route path="security-limits" element={<SecurityLimits />} />
+        <Route path="languages" element={<Languages />} />
         <Route path="settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Route>
