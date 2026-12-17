@@ -31,8 +31,32 @@ export const DEFAULT_SECURITY_CONFIG = {
 };
 
 export const INITIAL_ADMINS = [
-  { id: 'adm-1', name: 'Alex Morgan', email: 'alex.morgan@nexbot.io', role: 'Owner', status: 'Active' },
-  { id: 'adm-2', name: 'Sarah Lin', email: 'sarah.lin@nexbot.io', role: 'Admin', status: 'Active' },
-  { id: 'adm-3', name: 'David Park', email: 'david.park@nexbot.io', role: 'Analyst', status: 'Active' },
-  { id: 'adm-4', name: 'Maya Patel', email: 'maya.patel@nexbot.io', role: 'Support', status: 'Inactive' },
+  {
+    id: "adm-1",
+    name: "Alex Morgan",
+    email: "alex.morgan@nexbot.io",
+    role: "Owner",
+    status: "Active",
+  },
+  {
+    id: "adm-2",
+    name: "Sarah Lin",
+    email: "sarah.lin@nexbot.io",
+    role: "Admin",
+    status: "Active",
+  },
+  {
+    id: "adm-3",
+    name: "David Park",
+    email: "david.park@nexbot.io",
+    role: "Analyst",
+    status: "Active",
+  },
+  {
+    id: "adm-4",
+    name: "Maya Patel",
+    email: "maya.patel@nexbot.io",
+    role: "Support",
+    status: "Inactive",
+  },
 ];
